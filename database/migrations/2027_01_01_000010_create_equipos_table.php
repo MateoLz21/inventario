@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('marca', 80)->nullable();
             $table->string('modelo', 80)->nullable();
             $table->text('caracteristicas')->nullable();
-            $table->string('serie', 80)->nullable()->index();
+            $table->string('serie', 80)->nullable()->unique();
             $table->enum('modalidad', ['oficina', 'remoto', 'almacen'])->default('oficina');
             $table->enum('estado', ['asignado', 'en_almacen', 'en_mantenimiento', 'descartado'])->default('en_almacen');
             $table->enum('condicion', ['bueno', 'con_defecto', 'inservible'])->default('bueno');

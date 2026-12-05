@@ -108,7 +108,13 @@ class TiposEquipo extends Component
 
     public function eliminar(int $id): void
     {
-        $tipo = TipoEquipo::query()->withCount('reglasMantenimiento')->findOrFail($id);
+        $tipo = TipoEquipo::query()->withCount(['reglasMantenimiento', 'equipos'])->findOrFail($id);
+
+        if ($tipo->equipos_count > 0) {
+            $this->error = 'No se puede eliminar: el tipo tiene equipos registrados.';
+
+            return;
+        }
 
         if ($tipo->reglas_mantenimiento_count > 0) {
             $this->error = 'No se puede eliminar: el tipo tiene reglas de mantenimiento. Elimina primero sus reglas.';

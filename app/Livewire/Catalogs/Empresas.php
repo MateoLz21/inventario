@@ -125,10 +125,10 @@ class Empresas extends Component
 
     public function eliminar(int $id): void
     {
-        $empresa = Empresa::query()->withCount(['areas', 'empleados', 'ubicaciones'])->findOrFail($id);
+        $empresa = Empresa::query()->withCount(['areas', 'empleados', 'ubicaciones', 'equipos'])->findOrFail($id);
 
-        if ($empresa->areas_count > 0 || $empresa->empleados_count > 0 || $empresa->ubicaciones_count > 0) {
-            $this->error = 'No se puede eliminar: la empresa tiene áreas, ubicaciones o empleados asociados. Desactívala en su lugar.';
+        if ($empresa->areas_count > 0 || $empresa->empleados_count > 0 || $empresa->ubicaciones_count > 0 || $empresa->equipos_count > 0) {
+            $this->error = 'No se puede eliminar: la empresa tiene áreas, ubicaciones, empleados o equipos asociados. Desactívala en su lugar.';
 
             return;
         }

@@ -153,7 +153,15 @@ class Empleados extends Component
 
     public function eliminar(int $id): void
     {
-        Empleado::query()->findOrFail($id)->delete();
+        $empleado = Empleado::query()->withCount('equipos')->findOrFail($id);
+
+        if ($empleado->equipos_count > 0) {
+            $this->error = 'No se puede eliminar: el empleado tiene equipos asignados. Desactívalo o reasigna los equipos.';
+
+            return;
+        }
+
+        $empleado->delete();
         $this->mensaje = 'Empleado eliminado.';
     }
 

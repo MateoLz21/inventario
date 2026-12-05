@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EquipoDescargasController;
 use App\Livewire\Auth\ChangePassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Catalogs\Areas;
@@ -10,6 +11,10 @@ use App\Livewire\Catalogs\TareasCatalogo;
 use App\Livewire\Catalogs\TiposEquipo;
 use App\Livewire\Catalogs\Ubicaciones;
 use App\Livewire\Dashboard;
+use App\Livewire\Equipos\FichaEquipo;
+use App\Livewire\Equipos\FormularioEquipo;
+use App\Livewire\Equipos\ImportarEquipos;
+use App\Livewire\Equipos\Index as EquiposIndex;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -52,19 +57,13 @@ Route::middleware('auth')->group(function () use ($modulo) {
     Route::get('/reglas-mantenimiento', ReglasMantenimiento::class)->name('reglas.index');
     Route::get('/tareas-mantenimiento', TareasCatalogo::class)->name('tareas.index');
 
-    Route::get('/equipos', fn () => $modulo(
-        'Equipos',
-        'Inventario, códigos y hoja de vida',
-        'Fase 2',
-        'Aquí se registrarán los equipos con su código único, serie, marca, modelo y responsable. Cada equipo tendrá su hoja de vida con entregas, devoluciones, mantenimientos y piezas.',
-        [
-            'Alta de equipos por empresa, área, responsable y ubicación',
-            'Código automático EMPRESA-TIPO-0001 y búsqueda global',
-            'Ficha del equipo con hoja de vida completa',
-            'Asociación de periféricos al equipo principal',
-        ],
-        'monitor'
-    ))->name('equipos.index');
+    Route::get('/equipos', EquiposIndex::class)->name('equipos.index');
+    Route::get('/equipos/nuevo', FormularioEquipo::class)->name('equipos.create');
+    Route::get('/equipos/importar', ImportarEquipos::class)->name('equipos.importar');
+    Route::get('/equipos/exportar', [EquipoDescargasController::class, 'export'])->name('equipos.export');
+    Route::get('/equipos/plantilla', [EquipoDescargasController::class, 'plantilla'])->name('equipos.plantilla');
+    Route::get('/equipos/{equipo}', FichaEquipo::class)->whereNumber('equipo')->name('equipos.show');
+    Route::get('/equipos/{equipo}/editar', FormularioEquipo::class)->whereNumber('equipo')->name('equipos.edit');
 
     Route::get('/entregas', fn () => $modulo(
         'Entregas',

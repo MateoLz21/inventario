@@ -32,4 +32,9 @@ class Area extends Model
     {
         return $this->hasMany(Empleado::class);
     }
+
+    public function equipos(): HasMany
+    {
+        return $this->hasMany(Equipo::class);
+    }
 }

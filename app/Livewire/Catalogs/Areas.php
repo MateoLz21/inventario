@@ -116,10 +116,10 @@ class Areas extends Component
 
     public function eliminar(int $id): void
     {
-        $area = Area::query()->withCount('empleados')->findOrFail($id);
+        $area = Area::query()->withCount(['empleados', 'equipos'])->findOrFail($id);
 
-        if ($area->empleados_count > 0) {
-            $this->error = 'No se puede eliminar: el área tiene empleados asociados. Desactívala en su lugar.';
+        if ($area->empleados_count > 0 || $area->equipos_count > 0) {
+            $this->error = 'No se puede eliminar: el área tiene empleados o equipos asociados. Desactívala en su lugar.';
 
             return;
         }

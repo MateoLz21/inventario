@@ -1,27 +1,58 @@
+@php
+    $iconosEvento = [
+        'alta' => 'circle-plus',
+        'edicion' => 'pencil',
+        'entrega' => 'arrow-right-left',
+        'devolucion' => 'undo-2',
+        'mantenimiento' => 'wrench',
+        'cambio_pieza' => 'refresh-cw',
+        'pieza_instalada' => 'package-plus',
+        'pieza_retirada' => 'package-minus',
+        'cambio_estado' => 'refresh-cw',
+        'transferencia' => 'building-2',
+        'cambio_codigo' => 'qr-code',
+        'ticket' => 'printer',
+        'baja' => 'ban',
+    ];
+    $coloresEstado = [
+        'asignado' => 'bg-brand-600',
+        'en_almacen' => 'bg-info',
+        'en_mantenimiento' => 'bg-warning',
+        'descartado' => 'bg-ink-400',
+    ];
+@endphp
+
 <div class="space-y-6">
     <x-ui.card class="border-brand-600/20 bg-gradient-to-r from-surface to-brand-100/50">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-3">
                 <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white shadow-sm">
-                    <x-lucide-circle-check class="h-5 w-5" />
+                    <x-dynamic-component :component="'lucide-' . ($totalEquipos > 0 ? 'monitor' : 'circle-check')" class="h-5 w-5" />
                 </span>
                 <div>
-                    <h2 class="text-base font-bold text-navy-900">Base del sistema instalada</h2>
+                    <h2 class="text-base font-bold text-navy-900">
+                        {{ $totalEquipos > 0 ? 'Inventario en marcha' : 'Catálogos listos para empezar' }}
+                    </h2>
                     <p class="mt-0.5 max-w-xl text-sm text-ink-500">
-                        Login, empresas y catálogos listos. Completa áreas, ubicaciones y empleados para empezar a registrar equipos en la Fase 2.
+                        @if ($totalEquipos > 0)
+                            {{ $totalEquipos }} {{ $totalEquipos === 1 ? 'equipo registrado' : 'equipos registrados' }} en {{ $empresaNombre }}.
+                            Consulta la hoja de vida, vincula periféricos o importa tu inventario desde Excel.
+                        @else
+                            Login, empresas y catálogos funcionando. Registra tu primer equipo para activar el inventario y la hoja de vida.
+                        @endif
                     </p>
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <x-ui.button :href="route('empresas.index')" variant="secondary" icon="building-2">Empresas</x-ui.button>
-                <x-ui.button :href="route('empleados.index')" icon="users">Empleados</x-ui.button>
+                <x-ui.button :href="route('equipos.create')" icon="plus">Nuevo equipo</x-ui.button>
+                <x-ui.button :href="route('equipos.importar')" variant="secondary" icon="upload">Importar Excel</x-ui.button>
             </div>
         </div>
     </x-ui.card>
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <x-ui.stat-card label="Mantenimientos vencidos" value="0" icon="alert-triangle" tone="danger" hint="Se activa en la Fase 5" />
-        <x-ui.stat-card label="Vencen en 15 días" value="0" icon="clock" tone="warning" hint="Aviso configurable" />
+        <x-ui.stat-card label="Mantenimientos vencidos" :value="$vencidos" icon="alert-triangle" tone="danger" hint="Según la programación actual" />
+        <x-ui.stat-card label="Vencen en 15 días" :value="$porVencer" icon="clock" tone="warning" hint="Aviso de próximos mantenimientos" />
         <x-ui.stat-card label="Piezas con defecto en uso" value="0" icon="package-search" tone="info" hint="Se activa en la Fase 6" />
         <x-ui.stat-card label="Entregas sin devolver" value="0" icon="arrow-left-right" tone="brand" hint="Se activa en la Fase 4" />
     </div>
@@ -32,23 +63,34 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-navy-900">Estado del inventario</h2>
-                        <p class="text-sm text-ink-500">0 equipos registrados · {{ $empresaNombre }}</p>
+                        <p class="text-sm text-ink-500">{{ $totalEquipos }} equipos registrados · {{ $empresaNombre }}</p>
                     </div>
-                    <x-ui.badge color="neutral" icon="monitor">Fase 2</x-ui.badge>
+                    <x-ui.badge color="success" icon="check">Fase 2</x-ui.badge>
                 </div>
 
                 <div class="mt-5 flex h-3 overflow-hidden rounded-full bg-page">
-                    <div class="h-full w-1/2 bg-brand-600/30"></div>
-                    <div class="h-full w-1/4 bg-info/30"></div>
-                    <div class="h-full w-1/5 bg-warning/30"></div>
-                    <div class="h-full flex-1 bg-ink-400/20"></div>
+                    @if ($totalEquipos > 0)
+                        @foreach ($conteos as $estado => $cantidad)
+                            @if ($cantidad > 0)
+                                <div class="h-full {{ $coloresEstado[$estado] }}" style="width: {{ $porcentajes[$estado] }}%"></div>
+                            @endif
+                        @endforeach
+                    @else
+                        <div class="h-full w-full bg-line"></div>
+                    @endif
                 </div>
 
                 <div class="mt-3 grid grid-cols-2 gap-2 text-xs text-ink-500 sm:grid-cols-4">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brand-600"></span>Asignados <strong class="text-ink-700">0</strong></span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-info"></span>En almacén <strong class="text-ink-700">0</strong></span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-warning"></span>En mantenimiento <strong class="text-ink-700">0</strong></span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-ink-400"></span>Descartados <strong class="text-ink-700">0</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brand-600"></span>Asignados <strong class="text-ink-700">{{ $conteos['asignado'] }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-info"></span>En almacén <strong class="text-ink-700">{{ $conteos['en_almacen'] }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-warning"></span>En mantenimiento <strong class="text-ink-700">{{ $conteos['en_mantenimiento'] }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-ink-400"></span>Descartados <strong class="text-ink-700">{{ $conteos['descartado'] }}</strong></span>
+                </div>
+
+                <div class="mt-4">
+                    <x-ui.button :href="route('equipos.index')" variant="secondary" icon="monitor" class="w-full sm:w-auto">
+                        Ver todos los equipos
+                    </x-ui.button>
                 </div>
             </x-ui.card>
 
@@ -80,7 +122,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-navy-900">Por empresa</h2>
-                        <p class="text-sm text-ink-500">Distribución de la base actual</p>
+                        <p class="text-sm text-ink-500">Distribución de equipos y catálogos</p>
                     </div>
                 </div>
 
@@ -93,11 +135,12 @@
                                     <span class="truncate text-sm font-semibold text-ink-700">{{ $fila['empresa']->nombre }}</span>
                                 </div>
                                 <span class="shrink-0 text-xs text-ink-500">
-                                    {{ $fila['areas'] }} áreas · {{ $fila['empleados'] }} empleados
+                                    {{ $fila['equipos'] }} equipos · {{ $fila['areas'] }} áreas · {{ $fila['empleados'] }} empleados
                                 </span>
                             </div>
                             <div class="mt-2 h-2 overflow-hidden rounded-full bg-page">
-                                <div class="h-full rounded-full bg-brand-600" style="width: {{ min(100, max(3, $fila['areas'] * 12 + $fila['empleados'] * 6)) }}%"></div>
+                                <div class="h-full rounded-full bg-brand-600"
+                                     style="width: {{ $fila['equipos'] > 0 ? max(3, round($fila['equipos'] / $maxEquipos * 100)) : 0 }}%"></div>
                             </div>
                         </div>
                     @endforeach
@@ -109,9 +152,33 @@
                     <h2 class="text-base font-bold text-navy-900">Actividad reciente</h2>
                     <x-ui.badge color="neutral">Hoja de vida</x-ui.badge>
                 </div>
+
                 <div class="mt-4">
-                    <x-ui.empty-state icon="history" title="Aún no hay actividad"
-                                      description="Las altas, entregas, devoluciones y mantenimientos aparecerán aquí cuando registres equipos." />
+                    @if ($actividad->isEmpty())
+                        <x-ui.empty-state icon="history" title="Aún no hay actividad"
+                                          description="Las altas, asignaciones, devoluciones y mantenimientos aparecerán aquí cuando registres equipos." />
+                    @else
+                        <div class="divide-y divide-line">
+                            @foreach ($actividad as $evento)
+                                <a href="{{ route('equipos.show', $evento->equipo) }}"
+                                   class="flex items-start gap-3 py-3 transition hover:text-brand-700">
+                                    <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-100 text-brand-700">
+                                        <x-dynamic-component :component="'lucide-' . ($iconosEvento[$evento->evento] ?? 'circle')" class="h-4 w-4" />
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <p class="text-sm font-semibold text-ink-800">
+                                                {{ \App\Models\HistorialEquipo::labelEvento($evento->evento) }}
+                                                · <span class="font-mono text-xs text-brand-700">{{ $evento->equipo?->codigo }}</span>
+                                            </p>
+                                            <span class="text-xs text-ink-400">{{ $evento->fecha_evento?->format('d/m/Y H:i') }}</span>
+                                        </div>
+                                        <p class="mt-0.5 line-clamp-2 text-sm text-ink-500">{{ $evento->detalle }}</p>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </x-ui.card>
         </div>
@@ -120,9 +187,9 @@
             <x-ui.card>
                 <h2 class="text-base font-bold text-navy-900">Acciones rápidas</h2>
                 <div class="mt-4 space-y-2">
-                    <x-ui.button :href="route('entregas.index')" icon="arrow-left-right" class="w-full">Entregar equipo</x-ui.button>
-                    <x-ui.button :href="route('mantenimiento.index')" variant="secondary" icon="wrench" class="w-full">Registrar mantenimiento</x-ui.button>
-                    <x-ui.button :href="route('piezas.index')" variant="secondary" icon="package" class="w-full">Cambiar una pieza</x-ui.button>
+                    <x-ui.button :href="route('equipos.create')" icon="plus" class="w-full">Nuevo equipo</x-ui.button>
+                    <x-ui.button :href="route('equipos.importar')" variant="secondary" icon="upload" class="w-full">Importar Excel</x-ui.button>
+                    <x-ui.button :href="route('entregas.index')" variant="secondary" icon="arrow-left-right" class="w-full">Entregar equipo</x-ui.button>
                     <x-ui.button :href="route('etiquetas.index')" variant="secondary" icon="printer" class="w-full">Imprimir etiquetas</x-ui.button>
                 </div>
             </x-ui.card>
@@ -130,11 +197,31 @@
             <x-ui.card>
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-base font-bold text-navy-900">Agenda de mantenimiento</h2>
-                    <x-ui.badge color="neutral" icon="calendar-days">Fase 5</x-ui.badge>
+                    <x-ui.badge color="success" icon="check">Fase 2</x-ui.badge>
                 </div>
+
                 <div class="mt-4">
-                    <x-ui.empty-state icon="calendar-x" title="Sin mantenimientos agendados"
-                                      description="Cuando registres equipos con mantenimiento, la agenda mostrará las fechas sugeridas y vencidas." />
+                    @if ($agenda->isEmpty())
+                        <x-ui.empty-state icon="calendar-x" title="Sin mantenimientos agendados"
+                                          description="Cuando registres equipos con mantenimiento, la agenda mostrará las fechas sugeridas y vencidas." />
+                    @else
+                        <div class="space-y-2">
+                            @foreach ($agenda as $mantenimiento)
+                                <a href="{{ route('equipos.show', $mantenimiento->equipo) }}"
+                                   class="block rounded-xl border border-line bg-page/40 p-3 transition hover:border-brand-600/30">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-mono text-xs font-semibold text-ink-700">{{ $mantenimiento->equipo?->codigo }}</span>
+                                        <span class="text-xs {{ $mantenimiento->estaVencido() ? 'font-semibold text-danger' : 'text-ink-500' }}">
+                                            {{ $mantenimiento->fecha_programada->format('d/m/Y') }}
+                                        </span>
+                                    </div>
+                                    <p class="mt-1 truncate text-sm text-ink-600">
+                                        {{ $mantenimiento->equipo?->tipo?->nombre }} · {{ $mantenimiento->equipo?->responsable?->nombres ?? 'Sin responsable' }}
+                                    </p>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </x-ui.card>
 

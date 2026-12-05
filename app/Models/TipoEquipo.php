@@ -30,4 +30,9 @@ class TipoEquipo extends Model
     {
         return $this->hasMany(ReglaMantenimiento::class, 'tipo_id');
     }
+
+    public function equipos(): HasMany
+    {
+        return $this->hasMany(Equipo::class, 'tipo_id');
+    }
 }

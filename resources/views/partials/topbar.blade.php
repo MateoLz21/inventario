@@ -25,7 +25,7 @@
             <div class="order-1 flex items-center gap-2 sm:order-none">
                 <livewire:notification-bell />
 
-                <x-ui.button :href="route('equipos.index')" icon="plus" class="h-11">
+                <x-ui.button :href="route('equipos.create')" icon="plus" class="h-11">
                     Nuevo equipo
                 </x-ui.button>
 

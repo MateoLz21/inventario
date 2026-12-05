@@ -135,7 +135,15 @@ class Ubicaciones extends Component
 
     public function eliminar(int $id): void
     {
-        Ubicacion::query()->findOrFail($id)->delete();
+        $ubicacion = Ubicacion::query()->withCount('equipos')->findOrFail($id);
+
+        if ($ubicacion->equipos_count > 0) {
+            $this->error = 'No se puede eliminar: la ubicación tiene equipos asociados. Desactívala en su lugar.';
+
+            return;
+        }
+
+        $ubicacion->delete();
         $this->mensaje = 'Ubicación eliminada.';
     }
 

@@ -22,18 +22,18 @@
     <nav class="mt-6 flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         @php
             $items = [
-                ['route' => 'dashboard', 'label' => 'Panel', 'icon' => 'layout-dashboard'],
-                ['route' => 'equipos.index', 'label' => 'Equipos', 'icon' => 'monitor'],
-                ['route' => 'entregas.index', 'label' => 'Entregas', 'icon' => 'arrow-left-right'],
-                ['route' => 'mantenimiento.index', 'label' => 'Mantenimiento', 'icon' => 'wrench'],
-                ['route' => 'piezas.index', 'label' => 'Piezas y almacén', 'icon' => 'package'],
-                ['route' => 'etiquetas.index', 'label' => 'Etiquetas', 'icon' => 'tag'],
-                ['route' => 'reportes.index', 'label' => 'Reportes', 'icon' => 'chart-column'],
+                ['route' => 'dashboard', 'label' => 'Panel', 'icon' => 'layout-dashboard', 'active' => 'dashboard'],
+                ['route' => 'equipos.index', 'label' => 'Equipos', 'icon' => 'monitor', 'active' => 'equipos.*'],
+                ['route' => 'entregas.index', 'label' => 'Entregas', 'icon' => 'arrow-left-right', 'active' => 'entregas.*'],
+                ['route' => 'mantenimiento.index', 'label' => 'Mantenimiento', 'icon' => 'wrench', 'active' => 'mantenimiento.*'],
+                ['route' => 'piezas.index', 'label' => 'Piezas y almacén', 'icon' => 'package', 'active' => 'piezas.*'],
+                ['route' => 'etiquetas.index', 'label' => 'Etiquetas', 'icon' => 'tag', 'active' => 'etiquetas.*'],
+                ['route' => 'reportes.index', 'label' => 'Reportes', 'icon' => 'chart-column', 'active' => 'reportes.*'],
             ];
         @endphp
 
         @foreach ($items as $item)
-            @php $activo = request()->routeIs($item['route']); @endphp
+            @php $activo = request()->routeIs($item['active'] ?? $item['route']); @endphp
             <a href="{{ route($item['route']) }}"
                class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition
                       {{ $activo ? 'bg-brand-600 text-white shadow-lg shadow-brand-700/20' : 'text-white/65 hover:bg-white/5 hover:text-white' }}">
