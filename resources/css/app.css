@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-navy-950: #0b1730;
+    --color-navy-900: #14213d;
+    --color-navy-800: #1e2e52;
+    --color-navy-700: #2a3c63;
+    --color-navy-600: #3a4f7a;
+
+    --color-brand-700: #0a6570;
+    --color-brand-600: #0e7c86;
+    --color-brand-500: #12939e;
+    --color-brand-100: #d7eef0;
+
+    --color-ink-900: #14213d;
+    --color-ink-700: #3a4459;
+    --color-ink-500: #6b7385;
+    --color-ink-400: #8e98a8;
+
+    --color-page: #f2f4f8;
+    --color-surface: #ffffff;
+    --color-line: #e6ecf5;
+    --color-line-strong: #d6deea;
+
+    --color-info: #4c6a9c;
+    --color-info-soft: #e6ecf5;
+    --color-success: #1f7a4d;
+    --color-success-soft: #ddf3e6;
+    --color-warning: #ab7941;
+    --color-warning-soft: #fff1d6;
+    --color-danger: #b42318;
+    --color-danger-soft: #fde8e6;
+
+    --radius-card: 1rem;
+    --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.04);
+    --shadow-pop: 0 12px 32px rgb(16 24 40 / 0.12);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-page text-ink-900 antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    ::selection {
+        @apply bg-brand-600/20;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        font: inherit;
+    }
+}
+
+@layer components {
+    .field {
+        @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/10;
+    }
+
+    .field-error {
+        @apply border-danger/60 focus:border-danger focus:ring-danger/10;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink-700;
+    }
+
+    .table-base {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .table-base thead th {
+        @apply border-b border-line bg-page/60 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-500;
+    }
+
+    .table-base tbody td {
+        @apply border-b border-line/70 px-4 py-3 align-middle text-ink-700;
+    }
+
+    .table-base tbody tr:hover {
+        @apply bg-page/50;
+    }
+}
