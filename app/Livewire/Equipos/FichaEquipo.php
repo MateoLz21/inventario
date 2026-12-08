@@ -75,6 +75,7 @@ class FichaEquipo extends Component
             'historial',
             'codigos',
             'mantenimientoPendiente',
+            'ticketsImpresos',
         ]);
 
         return view('livewire.equipos.ficha-equipo')->layout('layouts.app', [

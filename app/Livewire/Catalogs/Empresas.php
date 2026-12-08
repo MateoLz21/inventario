@@ -96,7 +96,19 @@ class Empresas extends Component
         if ($this->logo) {
             File::ensureDirectoryExists(public_path('logos'));
             $archivo = Str::slug($this->siglas).'-'.now()->format('YmdHis').'.'.$this->logo->getClientOriginalExtension();
-            $this->logo->move(public_path('logos'), $archivo);
+            $origen = $this->logo->getRealPath();
+            $destino = public_path('logos/'.$archivo);
+
+            if (! $origen || ! File::copy($origen, $destino)) {
+                $this->addError('logo', 'No se pudo guardar el logo. Verifica los permisos de public/logos.');
+
+                return;
+            }
+
+            if (method_exists($this->logo, 'delete')) {
+                $this->logo->delete();
+            }
+
             $datos['logo_path'] = 'logos/'.$archivo;
 
             if ($this->logoActual && str_starts_with($this->logoActual, 'logos/')) {

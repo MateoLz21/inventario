@@ -45,6 +45,11 @@ class Empresa extends Model
         return $this->hasMany(Equipo::class);
     }
 
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(Movimiento::class);
+    }
+
     public function logoUrl(): ?string
     {
         return $this->logo_path ? asset($this->logo_path) : null;

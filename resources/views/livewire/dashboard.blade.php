@@ -50,11 +50,12 @@
         </div>
     </x-ui.card>
 
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <x-ui.stat-card label="Mantenimientos vencidos" :value="$vencidos" icon="alert-triangle" tone="danger" hint="Según la programación actual" />
         <x-ui.stat-card label="Vencen en 15 días" :value="$porVencer" icon="clock" tone="warning" hint="Aviso de próximos mantenimientos" />
         <x-ui.stat-card label="Piezas con defecto en uso" value="0" icon="package-search" tone="info" hint="Se activa en la Fase 6" />
-        <x-ui.stat-card label="Entregas sin devolver" value="0" icon="arrow-left-right" tone="brand" hint="Se activa en la Fase 4" />
+        <x-ui.stat-card label="Entregas sin devolver" :value="$entregasAbiertas" icon="arrow-left-right" tone="brand" hint="Asignaciones abiertas" />
+        <x-ui.stat-card label="Actas sin firmar" :value="$actasSinFirmar" icon="file-signature" tone="danger" hint="Fecha y archivo físico pendientes" />
     </div>
 
     <div class="grid gap-6 xl:grid-cols-3">
@@ -65,7 +66,7 @@
                         <h2 class="text-base font-bold text-navy-900">Estado del inventario</h2>
                         <p class="text-sm text-ink-500">{{ $totalEquipos }} equipos registrados · {{ $empresaNombre }}</p>
                     </div>
-                    <x-ui.badge color="success" icon="check">Fase 2</x-ui.badge>
+                    <x-ui.badge color="success" icon="check">Fase 4</x-ui.badge>
                 </div>
 
                 <div class="mt-5 flex h-3 overflow-hidden rounded-full bg-page">

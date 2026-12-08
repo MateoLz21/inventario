@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\ActaDescargasController;
 use App\Http\Controllers\EquipoDescargasController;
+use App\Http\Controllers\EtiquetaDescargasController;
 use App\Livewire\Auth\ChangePassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Catalogs\Areas;
@@ -11,10 +13,12 @@ use App\Livewire\Catalogs\TareasCatalogo;
 use App\Livewire\Catalogs\TiposEquipo;
 use App\Livewire\Catalogs\Ubicaciones;
 use App\Livewire\Dashboard;
+use App\Livewire\Entregas\Index as EntregasIndex;
 use App\Livewire\Equipos\FichaEquipo;
 use App\Livewire\Equipos\FormularioEquipo;
 use App\Livewire\Equipos\ImportarEquipos;
 use App\Livewire\Equipos\Index as EquiposIndex;
+use App\Livewire\Etiquetas\Index as EtiquetasIndex;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -65,19 +69,10 @@ Route::middleware('auth')->group(function () use ($modulo) {
     Route::get('/equipos/{equipo}', FichaEquipo::class)->whereNumber('equipo')->name('equipos.show');
     Route::get('/equipos/{equipo}/editar', FormularioEquipo::class)->whereNumber('equipo')->name('equipos.edit');
 
-    Route::get('/entregas', fn () => $modulo(
-        'Entregas',
-        'Actas de entrega y devolución',
-        'Fase 4',
-        'Registro de entregas con acta en PDF, devoluciones y transferencias entre empresas. El sistema controlará las entregas abiertas y alertará las que superen los 30 días sin devolver.',
-        [
-            'Entrega de equipos y periféricos a un responsable',
-            'Acta PDF con datos de empresa, equipo y firmas',
-            'Devoluciones y transferencias entre empresas',
-            'Alerta de entregas sin devolver por más de 30 días',
-        ],
-        'arrow-left-right'
-    ))->name('entregas.index');
+    Route::get('/entregas', EntregasIndex::class)->name('entregas.index');
+    Route::get('/entregas/{movimiento}/acta', [ActaDescargasController::class, 'acta'])
+        ->whereNumber('movimiento')
+        ->name('entregas.acta');
 
     Route::get('/mantenimiento', fn () => $modulo(
         'Mantenimiento',
@@ -107,19 +102,8 @@ Route::middleware('auth')->group(function () use ($modulo) {
         'package'
     ))->name('piezas.index');
 
-    Route::get('/etiquetas', fn () => $modulo(
-        'Etiquetas',
-        'Etiquetas 3 × 1 cm y 5 × 3 cm en A4',
-        'Fase 3',
-        'Generación de hojas A4 con etiquetas de código y datos del equipo, listas para imprimir y recortar.',
-        [
-            'Etiqueta pequeña 3 × 1 cm para periféricos',
-            'Etiqueta grande 5 × 3 cm para equipos principales',
-            'Hoja A4 con guías de corte y márgenes',
-            'Impresión por selección o por empresa',
-        ],
-        'tag'
-    ))->name('etiquetas.index');
+    Route::get('/etiquetas', EtiquetasIndex::class)->name('etiquetas.index');
+    Route::get('/etiquetas/pdf', [EtiquetaDescargasController::class, 'pdf'])->name('etiquetas.pdf');
 
     Route::get('/reportes', fn () => $modulo(
         'Reportes',

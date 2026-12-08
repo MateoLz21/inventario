@@ -10,7 +10,7 @@
         <label for="{{ $id }}" class="label">{{ $label }}</label>
     @endif
 
-    <input id="{{ $id }}" type="{{ $type }}"
+    <input id="{{ $id }}" type="{{ $type }}" @if ($name) name="{{ $name }}" @endif
            {{ $attributes->merge(['class' => 'field ' . ($mensaje ? 'field-error' : '')]) }}>
 
     @if ($mensaje)

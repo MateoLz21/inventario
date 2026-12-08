@@ -10,7 +10,7 @@
         <label for="{{ $id }}" class="label">{{ $label }}</label>
     @endif
 
-    <textarea id="{{ $id }}" rows="{{ $rows }}"
+    <textarea id="{{ $id }}" rows="{{ $rows }}" @if ($name) name="{{ $name }}" @endif
               {{ $attributes->merge(['class' => 'field resize-none ' . ($mensaje ? 'field-error' : '')]) }}>{{ $slot }}</textarea>
 
     @if ($mensaje)

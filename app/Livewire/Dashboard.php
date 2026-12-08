@@ -3,11 +3,13 @@
 namespace App\Livewire;
 
 use App\Models\Area;
+use App\Models\Asignacion;
 use App\Models\Empleado;
 use App\Models\Empresa;
 use App\Models\Equipo;
 use App\Models\HistorialEquipo;
 use App\Models\MantenimientoProgramado;
+use App\Models\Movimiento;
 use App\Models\TipoEquipo;
 use App\Models\Ubicacion;
 use App\Services\EmpresaActiva;
@@ -84,6 +86,16 @@ class Dashboard extends Component
             ->limit(5)
             ->get();
 
+        $entregasAbiertas = Asignacion::query()
+            ->abiertas()
+            ->when($empresaId, fn ($q) => $q->whereHas('equipo', fn ($sub) => $sub->where('empresa_id', $empresaId)))
+            ->count();
+
+        $actasSinFirmar = Movimiento::query()
+            ->where('acta_firmada', false)
+            ->when($empresaId, fn ($q) => $q->where('empresa_id', $empresaId))
+            ->count();
+
         return view('livewire.dashboard', [
             'empresas' => $empresas,
             'totalEmpresas' => $empresas->count(),
@@ -96,6 +108,8 @@ class Dashboard extends Component
             'porcentajes' => $porcentajes,
             'vencidos' => $vencidos,
             'porVencer' => $porVencer,
+            'entregasAbiertas' => $entregasAbiertas,
+            'actasSinFirmar' => $actasSinFirmar,
             'distribucion' => $distribucion,
             'maxEquipos' => $maxEquipos,
             'actividad' => $actividad,

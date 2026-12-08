@@ -10,7 +10,7 @@
         <label for="{{ $id }}" class="label">{{ $label }}</label>
     @endif
 
-    <select id="{{ $id }}"
+    <select id="{{ $id }}" @if ($name) name="{{ $name }}" @endif
             {{ $attributes->merge(['class' => 'field ' . ($mensaje ? 'field-error' : '')]) }}>
         {{ $slot }}
     </select>

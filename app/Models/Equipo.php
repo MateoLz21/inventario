@@ -102,6 +102,26 @@ class Equipo extends Model
             ->orderBy('fecha_programada');
     }
 
+    public function ticketsImpresos(): HasMany
+    {
+        return $this->hasMany(TicketImpreso::class)->latest('fecha_ticket')->latest('id');
+    }
+
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(Asignacion::class)->latest('fecha_entrega')->latest('id');
+    }
+
+    public function asignacionAbierta(): HasOne
+    {
+        return $this->hasOne(Asignacion::class)->whereNull('movimiento_devolucion_id');
+    }
+
+    public function movimientosDetalle(): HasMany
+    {
+        return $this->hasMany(MovimientoDetalle::class);
+    }
+
     public function esPeriferico(): bool
     {
         return (bool) $this->tipo?->es_periferico;

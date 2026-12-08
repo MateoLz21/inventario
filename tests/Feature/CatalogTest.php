@@ -15,6 +15,8 @@ use App\Models\TareaCatalogo;
 use App\Models\TipoEquipo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -55,6 +57,24 @@ class CatalogTest extends TestCase
             ->set('siglas', 'IS')
             ->call('guardar')
             ->assertHasErrors(['siglas']);
+    }
+
+    public function test_company_logo_is_saved_in_public_logos(): void
+    {
+        Livewire::test(Empresas::class)
+            ->call('abrirCrear')
+            ->set('nombre', 'EMPRESA CON LOGO')
+            ->set('siglas', 'LG')
+            ->set('logo', UploadedFile::fake()->image('logo.png', 240, 120))
+            ->call('guardar')
+            ->assertHasNoErrors();
+
+        $empresa = Empresa::query()->where('siglas', 'LG')->firstOrFail();
+        $ruta = public_path($empresa->logo_path);
+
+        $this->assertFileExists($ruta);
+
+        File::delete($ruta);
     }
 
     public function test_area_can_be_created_for_company(): void

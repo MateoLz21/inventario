@@ -36,6 +36,8 @@
         'ticket' => 'printer',
         'baja' => 'ban',
     ];
+    $estadoEtiqueta = app(\App\Services\EtiquetaService::class)->estado($equipo);
+    $formatosEtiqueta = \App\Services\EtiquetaService::FORMATOS;
 @endphp
 
 <div class="space-y-4">
@@ -222,24 +224,40 @@
         </div>
 
         <div class="space-y-4">
-            <x-ui.card class="bg-navy-900 text-white">
+            <div class="rounded-card border border-navy-800 bg-navy-900 p-5 text-white shadow-card">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">Etiqueta del equipo</p>
                         <p class="mt-1 font-mono text-xl font-bold">{{ $equipo->codigo }}</p>
                     </div>
-                    <x-lucide-qr-code class="h-8 w-8 text-white/60" />
+                    <x-lucide-tag class="h-8 w-8 text-white/60" />
                 </div>
                 <div class="mt-4 space-y-1 text-xs text-white/70">
                     <p>{{ $equipo->empresa?->nombre }}</p>
                     <p>{{ $equipo->tipo?->nombre }} · {{ $equipo->marca ?: 'Sin marca' }}</p>
                     <p>{{ $equipo->responsable?->nombres ?? 'Sin responsable' }}</p>
                 </div>
-                <x-ui.button :href="route('etiquetas.index')" variant="secondary" icon="printer" class="mt-4 w-full border-white/20 bg-white/5 text-white hover:bg-white/10">
-                    Imprimir etiqueta
-                </x-ui.button>
-                <p class="mt-2 text-center text-[10px] text-white/40">La impresión se habilita en la Fase 3.</p>
-            </x-ui.card>
+                <div class="mt-3 flex items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs">
+                    <span class="text-white/60">{{ $formatosEtiqueta[$estadoEtiqueta['formato']] ?? 'Etiqueta' }}</span>
+                    <span class="font-semibold {{ $estadoEtiqueta['estado'] === 'al_dia' ? 'text-emerald-300' : ($estadoEtiqueta['estado'] === 'desactualizada' ? 'text-rose-300' : 'text-amber-300') }}">
+                        {{ $estadoEtiqueta['label'] }}
+                    </span>
+                </div>
+                @if ($estadoEtiqueta['ultimo'])
+                    <p class="mt-2 text-[11px] text-white/45">
+                        Última impresión: {{ $estadoEtiqueta['ultimo']->fecha_ticket?->format('d/m/Y') }}
+                    </p>
+                @endif
+                <a href="{{ route('etiquetas.pdf', ['equipo' => $equipo->id, 'formato' => 'auto']) }}"
+                   class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
+                    <x-lucide-printer class="h-4 w-4 shrink-0" />
+                    {{ $estadoEtiqueta['estado'] === 'sin_etiqueta' ? 'Imprimir etiqueta' : 'Reimprimir etiqueta' }}
+                </a>
+                <a href="{{ route('etiquetas.index', ['equipo' => $equipo->id]) }}"
+                   class="mt-2 block text-center text-[11px] font-semibold text-white/55 hover:text-white">
+                    Elegir formato o imprimir en lote
+                </a>
+            </div>
 
             <x-ui.card>
                 <div class="flex items-center justify-between gap-2">

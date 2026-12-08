@@ -42,4 +42,16 @@ class Empleado extends Model
     {
         return $this->hasMany(Equipo::class, 'responsable_id');
     }
+
+    public function asignaciones(): HasMany
+    {
+        return $this->hasMany(Asignacion::class)->latest('fecha_entrega')->latest('id');
+    }
+
+    public function asignacionesAbiertas(): HasMany
+    {
+        return $this->hasMany(Asignacion::class)
+            ->whereNull('movimiento_devolucion_id')
+            ->latest('fecha_entrega');
+    }
 }
