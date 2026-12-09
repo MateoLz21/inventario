@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exports\ActaMovimientoExport;
 use App\Livewire\Entregas\Index as EntregasIndex;
 use App\Models\Area;
 use App\Models\Asignacion;
@@ -16,6 +17,8 @@ use App\Services\MovimientoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class EntregaTest extends TestCase
@@ -163,7 +166,7 @@ class EntregaTest extends TestCase
         ]);
     }
 
-    public function test_signing_records_date_and_physical_location(): void
+    public function test_signing_records_date_and_acceptance_notes(): void
     {
         $contexto = $this->contexto();
         $equipo = $this->equipo($contexto, 'LAP');
@@ -174,12 +177,36 @@ class EntregaTest extends TestCase
 
         $firmado = app(MovimientoService::class)->firmar($movimiento, [
             'fecha_firma' => '2026-03-15',
-            'archivo_fisico' => 'Archivador 2, carpeta ISOS.',
+            'observaciones_firma' => 'El empleado acepta el equipo con marcas de uso.',
         ]);
 
         $this->assertTrue($firmado->acta_firmada);
         $this->assertSame('2026-03-15', $firmado->fecha_firma->toDateString());
-        $this->assertSame('Archivador 2, carpeta ISOS.', $firmado->archivo_fisico);
+        $this->assertSame('El empleado acepta el equipo con marcas de uso.', $firmado->observaciones_firma);
+    }
+
+    public function test_signature_form_records_acceptance_notes_from_the_page(): void
+    {
+        $contexto = $this->contexto();
+        $equipo = $this->equipo($contexto, 'LAP');
+        $movimiento = app(MovimientoService::class)->entregar([
+            'empleado_id' => $contexto['empleado']->id,
+            'equipo_ids' => [$equipo->id],
+        ]);
+
+        Livewire::test(EntregasIndex::class)
+            ->call('abrirFirma', $movimiento->id)
+            ->assertSee('Observaciones al aceptar')
+            ->set('fechaFirma', '2026-03-15')
+            ->set('observacionesFirma', 'Acepta con marcas de uso.')
+            ->call('guardarFirma')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('movimientos', [
+            'id' => $movimiento->id,
+            'acta_firmada' => true,
+            'observaciones_firma' => 'Acepta con marcas de uso.',
+        ]);
     }
 
     public function test_transfer_changes_company_and_code_and_keeps_previous_code_in_history(): void
@@ -297,6 +324,30 @@ class EntregaTest extends TestCase
         $respuesta->assertOk();
         $this->assertStringContainsString('spreadsheetml', $respuesta->headers->get('content-type'));
         $this->assertStringContainsString($movimiento->folio, $respuesta->headers->get('content-disposition'));
+    }
+
+    public function test_acta_excel_centers_the_header_and_reserves_a_two_by_two_logo_area(): void
+    {
+        $contexto = $this->contexto();
+        $equipo = $this->equipo($contexto, 'LAP');
+        $movimiento = app(MovimientoService::class)->entregar([
+            'empleado_id' => $contexto['empleado']->id,
+            'equipo_ids' => [$equipo->id],
+        ]);
+
+        $ruta = tempnam(sys_get_temp_dir(), 'acta-').'.xlsx';
+        file_put_contents($ruta, Excel::raw(new ActaMovimientoExport($movimiento), \Maatwebsite\Excel\Excel::XLSX));
+
+        try {
+            $hoja = IOFactory::load($ruta)->getActiveSheet();
+        } finally {
+            @unlink($ruta);
+        }
+
+        $this->assertArrayHasKey('A1:B2', $hoja->getMergeCells());
+        $this->assertSame('center', $hoja->getStyle('C1')->getAlignment()->getHorizontal());
+        $this->assertSame('center', $hoja->getStyle('A4')->getAlignment()->getHorizontal());
+        $this->assertSame('center', $hoja->getStyle('G6')->getAlignment()->getHorizontal());
     }
 
     public function test_delivery_assistant_registers_a_delivery_from_the_page(): void

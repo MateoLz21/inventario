@@ -42,12 +42,12 @@ class ActaMovimientoExport implements FromArray, WithDrawings, WithEvents
         $empleado = $this->movimiento->empleado;
 
         $filas = [
-            [null, null, null, null, $empresa?->nombre, null, null, null],
-            [null, null, null, null, $empresa?->ruc ? 'RUC '.$empresa->ruc : null, null, null, null],
-            [null, null, null, null, 'ACTA DE '.mb_strtoupper($this->movimiento->etiquetaTipo()), null, null, null],
-            ['Folio:', $this->movimiento->folio, null, 'Fecha:', $this->movimiento->fecha?->format('d/m/Y'), null, 'Firmada:', $this->movimiento->estaFirmada() ? 'Sí' : 'No'],
-            ['Empleado:', $empleado?->nombres ?? 'No aplica', null, 'Documento:', $empleado?->documento ?: '-', null, 'Área:', $this->movimiento->area?->nombre ?? '-'],
-            ['Empresa de origen:', $empresa?->nombre ?? '-', null, 'Empresa de destino:', $this->movimiento->empresaDestino?->nombre ?? '-', null, 'Ubicación:', $this->movimiento->ubicacion?->nombre ?? '-'],
+            [null, null, null, $empresa?->nombre, null, null, null, null],
+            [null, null, null, $empresa?->ruc ? 'RUC '.$empresa->ruc : null, null, null, null, null],
+            [null, null, null, 'ACTA DE '.mb_strtoupper($this->movimiento->etiquetaTipo()), null, null, null, null],
+            ['Folio: '.$this->movimiento->folio, null, null, 'Fecha: '.$this->movimiento->fecha?->format('d/m/Y'), null, null, 'Firmada: '.($this->movimiento->estaFirmada() ? 'Sí' : 'No'), null],
+            ['Empleado: '.($empleado?->nombres ?? 'No aplica'), null, null, 'Documento: '.($empleado?->documento ?: '-'), null, null, 'Área: '.($this->movimiento->area?->nombre ?? '-'), null],
+            ['Empresa de origen: '.($empresa?->nombre ?? '-'), null, null, 'Empresa de destino: '.($this->movimiento->empresaDestino?->nombre ?? '-'), null, null, 'Ubicación: '.($this->movimiento->ubicacion?->nombre ?? '-'), null],
             [null, null, null, null, null, null, null, null],
             ['Código', 'Tipo', 'Marca', 'Modelo', 'Serie', 'Condición', 'Código anterior', 'Código nuevo'],
         ];
@@ -92,10 +92,10 @@ class ActaMovimientoExport implements FromArray, WithDrawings, WithEvents
                 ->setName('Logo de la empresa')
                 ->setDescription($this->movimiento->empresa?->nombre)
                 ->setPath($ruta)
-                ->setHeight(48)
+                ->setHeight(38)
                 ->setCoordinates('A1')
-                ->setOffsetX(10)
-                ->setOffsetY(8),
+                ->setOffsetX(6)
+                ->setOffsetY(3),
         ];
     }
 
@@ -117,14 +117,22 @@ class ActaMovimientoExport implements FromArray, WithDrawings, WithEvents
             $hoja->getColumnDimension($columna)->setWidth($ancho);
         }
 
-        $hoja->getRowDimension(1)->setRowHeight(26);
-        $hoja->getRowDimension(2)->setRowHeight(18);
+        $hoja->getRowDimension(1)->setRowHeight(24);
+        $hoja->getRowDimension(2)->setRowHeight(20);
         $hoja->getRowDimension(3)->setRowHeight(23);
 
-        $hoja->mergeCells('A1:D4');
-        $hoja->mergeCells('E1:H1');
-        $hoja->mergeCells('E2:H2');
-        $hoja->mergeCells('E3:H3');
+        $hoja->mergeCells('A1:B2');
+        $hoja->mergeCells('C1:H1');
+        $hoja->mergeCells('C2:H2');
+        $hoja->mergeCells('C3:H3');
+
+        foreach ([4, 5, 6] as $fila) {
+            $hoja->getRowDimension($fila)->setRowHeight(22);
+            $hoja->mergeCells('A'.$fila.':B'.$fila);
+            $hoja->mergeCells('D'.$fila.':E'.$fila);
+            $hoja->mergeCells('G'.$fila.':H'.$fila);
+        }
+
         $hoja->mergeCells('B'.$this->filaObservaciones.':H'.$this->filaObservaciones);
         $hoja->mergeCells('A'.$this->filaFirma.':C'.$this->filaFirma);
         $hoja->mergeCells('E'.$this->filaFirma.':H'.$this->filaFirma);
@@ -157,20 +165,16 @@ class ActaMovimientoExport implements FromArray, WithDrawings, WithEvents
         $hoja->getStyle('A1:H'.($this->filaFirma + 1))->getAlignment()
             ->setVertical(Alignment::VERTICAL_CENTER);
 
-        $hoja->getStyle('E1:H1')->getFont()->setBold(true)->setSize(16)->getColor()->setARGB('FF0F172A');
-        $hoja->getStyle('E1:H1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $hoja->getStyle('A1:H6')->getAlignment()
+            ->setHorizontal(Alignment::HORIZONTAL_CENTER)
+            ->setVertical(Alignment::VERTICAL_CENTER)
+            ->setWrapText(true);
 
-        $hoja->getStyle('E2:H2')->getFont()->setSize(9)->getColor()->setARGB('FF64748B');
-        $hoja->getStyle('E2:H2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+        $hoja->getStyle('C1:H1')->getFont()->setBold(true)->setSize(16)->getColor()->setARGB('FF0F172A');
+        $hoja->getStyle('C2:H2')->getFont()->setSize(9)->getColor()->setARGB('FF64748B');
+        $hoja->getStyle('C3:H3')->getFont()->setBold(true)->setSize(13)->getColor()->setARGB('FF0F766E');
 
-        $hoja->getStyle('E3:H3')->getFont()->setBold(true)->setSize(13)->getColor()->setARGB('FF0F766E');
-        $hoja->getStyle('E3:H3')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-
-        foreach ([4, 5, 6] as $fila) {
-            foreach (['A', 'D', 'G'] as $columna) {
-                $hoja->getStyle($columna.$fila)->getFont()->setBold(true)->setSize(9)->getColor()->setARGB('FF475569');
-            }
-        }
+        $hoja->getStyle('A4:H6')->getFont()->setSize(9)->getColor()->setARGB('FF475569');
 
         $hoja->getStyle('A8:H8')->getFont()->setBold(true)->setSize(9)->getColor()->setARGB('FFFFFFFF');
         $hoja->getStyle('A8:H8')->getFill()

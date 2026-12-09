@@ -360,13 +360,7 @@ class MovimientoService
     public function firmar(Movimiento $movimiento, array $datos): Movimiento
     {
         $fechaFirma = $this->fecha($datos['fecha_firma'] ?? null);
-        $archivo = $this->texto($datos['archivo_fisico'] ?? null);
-
-        if (! $archivo) {
-            throw ValidationException::withMessages([
-                'archivo_fisico' => 'Indica dónde está guardada físicamente el acta firmada.',
-            ]);
-        }
+        $observaciones = $this->texto($datos['observaciones_firma'] ?? null);
 
         if (Carbon::parse($fechaFirma)->greaterThan(today())) {
             throw ValidationException::withMessages([
@@ -377,7 +371,7 @@ class MovimientoService
         $movimiento->update([
             'acta_firmada' => true,
             'fecha_firma' => $fechaFirma,
-            'archivo_fisico' => $archivo,
+            'observaciones_firma' => $observaciones,
         ]);
 
         return $this->cargar($movimiento);

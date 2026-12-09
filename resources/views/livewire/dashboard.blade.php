@@ -55,7 +55,7 @@
         <x-ui.stat-card label="Vencen en 15 días" :value="$porVencer" icon="clock" tone="warning" hint="Aviso de próximos mantenimientos" />
         <x-ui.stat-card label="Piezas con defecto en uso" value="0" icon="package-search" tone="info" hint="Se activa en la Fase 6" />
         <x-ui.stat-card label="Entregas sin devolver" :value="$entregasAbiertas" icon="arrow-left-right" tone="brand" hint="Asignaciones abiertas" />
-        <x-ui.stat-card label="Actas sin firmar" :value="$actasSinFirmar" icon="file-signature" tone="danger" hint="Fecha y archivo físico pendientes" />
+        <x-ui.stat-card label="Actas sin firmar" :value="$actasSinFirmar" icon="file-signature" tone="danger" hint="Fecha de firma y observaciones pendientes" />
     </div>
 
     <div class="grid gap-6 xl:grid-cols-3">

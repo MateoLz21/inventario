@@ -29,7 +29,7 @@ class Movimiento extends Model
         'observaciones',
         'acta_firmada',
         'fecha_firma',
-        'archivo_fisico',
+        'observaciones_firma',
     ];
 
     protected function casts(): array

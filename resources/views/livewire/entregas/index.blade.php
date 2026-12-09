@@ -40,7 +40,7 @@
     <div class="grid gap-4 sm:grid-cols-3">
         <x-ui.stat-card label="Entregas sin devolver" :value="$totalAbiertas" icon="arrow-left-right" tone="brand" hint="Asignaciones abiertas" />
         <x-ui.stat-card label="Con más de 30 días" :value="$totalVencidas" icon="alarm-clock" tone="warning" hint="Pendientes de devolución" />
-        <x-ui.stat-card label="Actas sin firmar" :value="$totalSinFirmar" icon="file-signature" tone="danger" hint="Registra fecha y archivo físico" />
+        <x-ui.stat-card label="Actas sin firmar" :value="$totalSinFirmar" icon="file-signature" tone="danger" hint="Registra fecha y observaciones al aceptar" />
     </div>
 
     <x-ui.card padding="p-0" class="overflow-hidden">
@@ -145,7 +145,10 @@
                                             @if ($movimiento->estaFirmada())
                                                 <p class="mt-2 inline-flex items-center gap-1.5 text-xs text-success">
                                                     <x-lucide-archive class="h-3.5 w-3.5" />
-                                                    Firmada el {{ $movimiento->fecha_firma?->format('d/m/Y') }} &middot; {{ $movimiento->archivo_fisico }}
+                                                    Firmada el {{ $movimiento->fecha_firma?->format('d/m/Y') }}
+                                                    @if ($movimiento->observaciones_firma)
+                                                        &middot; {{ $movimiento->observaciones_firma }}
+                                                    @endif
                                                 </p>
                                             @endif
                                         </div>
@@ -494,7 +497,7 @@
     </x-ui.modal>
 
     @if ($showFirma && $firmando)
-        <x-ui.modal :show="$showFirma" title="Registrar acta firmada" description="Solo se registra la fecha y el lugar donde se guarda físicamente."
+        <x-ui.modal :show="$showFirma" title="Registrar acta firmada" description="Registra la fecha de firma y las observaciones al aceptar."
                     close="cerrarFirma" max-width="max-w-lg">
             <form id="firma-form" wire:submit="guardarFirma" class="space-y-4">
                 <div class="rounded-xl border border-line bg-page/35 p-3 text-sm">
@@ -503,9 +506,8 @@
                 </div>
 
                 <x-ui.input label="Fecha de firma" name="fechaFirma" type="date" wire:model="fechaFirma" />
-                <x-ui.input label="Archivo físico" name="archivoFisico" wire:model="archivoFisico"
-                            placeholder="Ej. Archivador 2, carpeta ALLINQODE" maxlength="150" />
-                <p class="text-xs text-ink-500">No se sube el escaneo ni se envía por correo.</p>
+                <x-ui.textarea label="Observaciones al aceptar" name="observacionesFirma" wire:model="observacionesFirma" rows="3"
+                               placeholder="Ej. El empleado acepta el equipo con marcas de uso." maxlength="2000" />
             </form>
 
             <x-slot:footer>

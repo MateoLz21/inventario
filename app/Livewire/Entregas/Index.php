@@ -63,7 +63,7 @@ class Index extends Component
 
     public string $fechaFirma = '';
 
-    public string $archivoFisico = '';
+    public string $observacionesFirma = '';
 
     public ?string $mensaje = null;
 
@@ -221,11 +221,11 @@ class Index extends Component
     {
         $movimiento = Movimiento::query()->findOrFail($movimientoId);
 
-        $this->reset(['fechaFirma', 'archivoFisico', 'error']);
+        $this->reset(['fechaFirma', 'observacionesFirma', 'error']);
         $this->resetValidation();
         $this->firmandoId = $movimiento->id;
         $this->fechaFirma = today()->toDateString();
-        $this->archivoFisico = $movimiento->archivo_fisico ?? '';
+        $this->observacionesFirma = $movimiento->observaciones_firma ?? '';
         $this->showFirma = true;
     }
 
@@ -240,19 +240,18 @@ class Index extends Component
     {
         $this->validate([
             'fechaFirma' => ['required', 'date', 'before_or_equal:today'],
-            'archivoFisico' => ['required', 'string', 'max:150'],
+            'observacionesFirma' => ['nullable', 'string', 'max:2000'],
         ], [
             'fechaFirma.required' => 'Indica la fecha de firma del acta.',
             'fechaFirma.before_or_equal' => 'La fecha de firma no puede ser futura.',
-            'archivoFisico.required' => 'Indica dónde está guardada físicamente el acta firmada.',
-            'archivoFisico.max' => 'La ubicación física no debe superar 150 caracteres.',
+            'observacionesFirma.max' => 'Las observaciones no deben superar 2000 caracteres.',
         ]);
 
         $movimiento = Movimiento::query()->findOrFail($this->firmandoId);
 
         app(MovimientoService::class)->firmar($movimiento, [
             'fecha_firma' => $this->fechaFirma,
-            'archivo_fisico' => $this->archivoFisico,
+            'observaciones_firma' => $this->observacionesFirma,
         ]);
 
         $this->showFirma = false;

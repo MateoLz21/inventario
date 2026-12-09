@@ -21,7 +21,7 @@ return new class extends Migration
             $table->text('observaciones')->nullable();
             $table->boolean('acta_firmada')->default(false);
             $table->date('fecha_firma')->nullable();
-            $table->string('archivo_fisico', 150)->nullable();
+            $table->text('observaciones_firma')->nullable();
             $table->timestamps();
 
             $table->index(['empresa_id', 'tipo', 'fecha']);

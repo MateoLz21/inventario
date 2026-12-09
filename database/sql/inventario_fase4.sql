@@ -35,7 +35,7 @@ CREATE TABLE `movimientos` (
     `observaciones` TEXT NULL DEFAULT NULL,
     `acta_firmada` TINYINT(1) NOT NULL DEFAULT 0,
     `fecha_firma` DATE NULL DEFAULT NULL,
-    `archivo_fisico` VARCHAR(150) NULL DEFAULT NULL,
+    `observaciones_firma` TEXT NULL DEFAULT NULL,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
